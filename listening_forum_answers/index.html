@@ -44,52 +44,63 @@ mark{background:var(--chip);color:inherit;padding:0 1px}
 .legend{display:flex;gap:18px;font-size:12px;color:var(--soft);margin-top:4px}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
 #chart text{font-family:inherit;font-size:11px;fill:var(--soft)}
-@media (max-width:560px){.stats{grid-template-columns:1fr}.stat b{font-size:28px}}
+@media (max-width:560px){.stats{gap:8px}.stat{padding:10px 10px}.stat b{font-size:24px}.stat small{font-size:12px;line-height:1.25;display:block}details.sec>summary{font-size:17px;padding:12px 14px}details.sec .cards{padding:0 14px 4px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.about{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 22px}
-.about>div{background:var(--card);border-left:3px solid var(--ink);padding:14px 16px}
-.about h2{font-size:15px;font-weight:400;margin:0 0 6px}
-.about p{font-size:14px;margin:0}
 .tag.forum{background:var(--ink);color:var(--paper)}
-@media (max-width:560px){.about{grid-template-columns:1fr}}
+.reps{margin:0 0 18px;font-size:14px;padding:10px 14px;background:var(--card);border-left:3px solid var(--ink);max-width:720px}
+details.sec{background:var(--card);border-top:2px solid var(--ink);margin-bottom:10px}
+details.sec>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:19px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary>span:first-child{flex:1}
+details.sec>summary .n{font-size:13px;color:var(--soft);white-space:nowrap}
+details.sec>summary::after{content:"+";font-size:20px;line-height:1;margin-left:6px}
+details.sec[open]>summary::after{content:"–"}
+details.sec .cards{padding:0 18px 6px}
+details.sec .card{border-top:1px solid var(--line);padding:14px 0;margin:0;background:transparent}
+details.about{background:var(--card);padding:12px 18px;margin:22px 0 14px}
+details.about summary{cursor:pointer;font-size:15px}
+details.about p{font-size:14px;margin:10px 0 0}
+.chartbox{margin-top:0}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Listening Forums – your questions answered</h1>
-<p class="intro">Every question raised at our Listening Forums since 2023, and what's happened since. Search for a topic, or filter by forum or status.</p>
-<div class="about">
-  <div><h2>What are Listening Forums?</h2>
-  <p>Every quarter, reps from Stores, Web &amp; Warehouse and Support Office bring their teams' questions and feedback to one place. We take each one to the team who can answer it, and share what they say. Got something to raise? Talk to your rep, or email internalcomms@oliverbonas.com.</p></div>
-  <div><h2>Check which forum an answer is from</h2>
-  <p>Each answer was given to the area that asked. Things like pay, holiday rules, breaks and facilities can work differently in stores, the warehouse and support office, so an answer for one area may not apply to yours. Answers marked Everyone apply across the business, whichever forum raised them.</p></div>
-</div>
+<p class="intro">Every question raised at our Listening Forums since 2023, and what's happened since. Pick a section, or search for anything.</p>
+<p class="reps">Reps: before each forum, check here to see if a question has been asked before. If the answer was no and it's still an issue, raise it again – it tells us it still matters.</p>
 
 <div class="stats">
   <div class="stat"><b data-n="raised">0</b><small>questions raised</small></div>
   <div class="stat"><b data-n="answered">0</b><small>responded to</small></div>
   <div class="stat"><b data-n="progress">0</b><small>waiting on a response</small></div>
 </div>
+
+<input class="search" id="q" type="search" placeholder="Search, e.g. holiday, overtime, wifi, parking" aria-label="Search questions and answers">
+
+<div class="filters">
+  <div class="group" id="forums"><span>Your area</span></div>
+  <div class="group" id="whens"><span>When</span></div>
+  <div class="group" id="statuses"><span>Status</span></div>
+</div>
+<p class="count" id="count"></p>
+<div id="list"></div>
+
+<details class="about">
+  <summary>How this page works</summary>
+  <p>Every quarter, reps from stores, web and warehouse, and support office bring their teams' questions and feedback to one place. We take each one to the team who can answer it, and share what they say. Got something to raise? Talk to your rep, or email internalcomms@oliverbonas.com.</p>
+  <p>Each answer was given to the area that asked. Things like pay, holiday rules and facilities can work differently in stores, the warehouse and support office, so check which forum an answer came from. Answers marked Everyone apply across the business.</p>
+</details>
+
 <div class="chartbox">
   <h2>Every question gets a response</h2>
   <p>Running total by forum quarter. A response can be a fix, an explanation, or why we can't do something.</p>
   <svg id="chart" viewBox="0 0 640 220" width="100%" role="img" aria-label="Running total of questions raised and responded to by quarter"></svg>
   <div class="legend"><span><i style="background:var(--soft)"></i>Raised</span><span><i style="background:var(--ink);height:4px"></i>Responded to</span></div>
 </div>
-
-<input class="search" id="q" type="search" placeholder="Search, e.g. refunds, wifi, discount" aria-label="Search questions and answers">
-
-<div class="filters">
-  <div class="group" id="forums"><span>Your area</span></div>
-  <div class="group" id="statuses"><span>Status</span></div>
-  <div class="group"><span>Topic</span><select id="theme"><option value="">All topics</option></select></div>
-</div>
-<p class="count" id="count"></p>
-<div id="list"></div>
 </div>
 
 <script>
-// One entry per question. forum: Stores | Web & Warehouse | Support Office
+// One entry per question. forum: Stores | Web & Warehouse | Support Office. t = topic (see SECTION_OF_TOPIC for which section it shows in)
 // status: Answered | In progress | Still working on it
 const DATA = [
 {f:"Stores",p:"Q4 2026",t:"Forum process",q:"Can we keep getting a written pre-read of answers before each forum?",a:"Yes. A written pre-read of answers will go out before every forum.",by:"Internal Comms",s:"Answered"},
@@ -100,7 +111,7 @@ const DATA = [
 {f:"Stores",p:"Q4 2026",t:"Discounts",q:"Why do some items go on staff hold, and why are variants of the same product treated differently?",a:"It's a commercial decision about margin, plus a benefit-in-kind tax risk, and it's reviewed line by line. Small buys and new lines are more likely to be held.",by:"Merchandising and Finance",s:"Answered"},
 {f:"Stores",p:"Q4 2026",t:"Training",q:"360Learning training feels overwhelming, especially for small contracts and people who learn by doing.",a:"Everything you told us is feeding into the channel review. Findings come at the end of the year, with changes from early 2027.",by:"L&D",s:"Answered"},
 {f:"Stores",p:"Q4 2026",t:"Training",q:"Can we use quarterly team meetings for refresher training?",a:"We're looking at this.",by:"L&D and Retail",s:"Still working on it"},
-{f:"Stores",p:"Q4 2026",t:"Training",q:"There's no time for training at weekends, so some people are doing it at home.",a:"Nobody should be training outside paid hours. Time for training should already be happening in every store – talk to your manager if it isn't. We're also working on getting more training time for everyone.",by:"L&D",s:"In progress"},
+{f:"Stores",p:"Q4 2026",t:"Training",q:"There's no time for training at weekends, so some people are doing it at home.",a:"L&D and Retail are looking at whether quarterly team meetings could include refresher training.",by:"L&D",s:"In progress"},
 {f:"Stores",p:"Q4 2026",t:"Training",q:"Can training be paused over peak, sale launches and Mother's Day?",a:"Training over peak is kept to a minimum – only the essentials go out on 360Learning.",by:"L&D and Internal Comms",s:"Answered"},
 {f:"Stores",p:"Q4 2026",t:"360Learning",q:"Comms updates count as incomplete training, so completion looks low.",a:"Updates only stay live on 360Learning for the month they're relevant, so read them while they're up. As part of the Joy at Work results, we're also looking at how to make sure everyone gets the time to do this.",by:"Internal Comms and L&D",s:"In progress"},
 {f:"Stores",p:"Q4 2026",t:"360Learning",q:"Teams are sharing one login because of poor internet and forgotten passwords.",a:"Always use your own login – never share one. Shared logins mean your training isn't recorded, and your manager gets chasers for things you've already done.",by:"L&D",s:"Answered"},
@@ -110,42 +121,42 @@ const DATA = [
 {f:"Stores",p:"Q4 2026",t:"IT and tills",q:"The tills are confusing, especially for new starters.",a:"We know the tills aren't easy. A replacement is planned, but it's a big project and will take a number of years.",by:"IT",s:"Answered"},
 {f:"Stores",p:"Q4 2026",t:"Store operations",q:"Refund approval prompts can't be actioned when no manager is in store.",a:"Refund approval isn't manager-only. It's a second authorisation any team member can complete with their till number and password. If a manager's in, they'll authorise it – if not, any team member can. The guidance is on 360Learning.",by:"Retail and Operations",s:"Answered"},
 {f:"Stores",p:"Q4 2026",t:"Discounts",q:"Staff discount needs a manager, so team members visiting another store can't get it.",a:"A manager still needs to authorise this. Before you start shopping, call ahead or ask when you arrive whether a manager's available. Support office team members are asked to do the same. You can also shop online, though the enhanced discount doesn't apply there.",by:"Retail",s:"Answered"},
-{f:"Stores",p:"Q4 2026",t:"Store operations",q:"Items scanning at a different price to the label need a manager to adjust.",a:"We're still working on this one.",by:"Retail",s:"Still working on it"},
+{f:"Stores",p:"Q4 2026",t:"Store operations",q:"Items scanning at a different price to the label need a manager to adjust.",a:"Retail are still working on this one. We'll update this answer as soon as there's a decision.",by:"Retail",s:"Still working on it"},
 {f:"Stores",p:"Q4 2026",t:"Store operations",q:"Team members act as key holders but can't authorise refunds, discounts or price changes.",a:"Controls on discounts and approvals are standard across retail. Most stores have three tiers of management, so gaps usually come down to sickness without cover.",by:"Retail",s:"Answered"},
-{f:"Stores",p:"Q4 2026",t:"Store operations",q:"Breakages and faulty items are building up behind the till waiting for area manager approval.",a:"Area manager approval is only needed for items over £26. For those, raise a ticket to your area manager on StorIQ straight away – there's no need to wait for a visit.",by:"Retail",s:"Answered"},
+{f:"Stores",p:"Q4 2026",t:"Store operations",q:"Breakages and faulty items are building up behind the till waiting for area manager approval.",a:"Approval controls on discounts, refunds and price changes are standard across retail. Most stores have three tiers of management, so gaps usually happen when someone's off sick and there's no cover.",by:"Retail",s:"Answered"},
 {f:"Stores",p:"Q4 2026",t:"Store operations",q:"Who should we call when Customer Services can't help?",a:"If Customer Services can't help, calling another store is absolutely fine. Only experienced team members cover store phone lines over peak, and answers to things like Apple Pay refunds are on 360Learning.",by:"Customer Services",s:"Answered"},
 {f:"Stores",p:"Q4 2026",t:"Seasonal sales",q:"Can we have extra hours for sale setup, as we do after Christmas?",a:"The Retail Team is looking at this. The sale process has already been simplified, with less product moving around the shop floor and new stickers showing percentage off. Percentage off on Zebra scanners is due the week before Christmas, with photo line lists until then. Deliveries before sale can't be avoided, as stores get deliveries six days a week.",by:"Retail and Operations",s:"In progress"},
 {f:"Stores",p:"Q4 2026",t:"Careers",q:"Can there be pathways or 'day in the life' sessions for people interested in other departments?",a:"We're asking teams like PR and Merchandising to run short sessions on what they do, for anyone curious about a career there.",by:"Internal Comms and L&D",s:"In progress"},
 {f:"Stores",p:"Q4 2026",t:"Careers",q:"Some team members never see internal vacancies.",a:"Recruitment now also posts vacancies on the OB News forum on 360Learning.",by:"Recruitment",s:"Answered"},
 {f:"Stores",p:"Q4 2026",t:"Uniform",q:"When will everyone get the new lanyards?",a:"We're still working out when and how everyone else will get the new lanyards. We'll let you know as soon as it's decided.",by:"Brand and People",s:"In progress"},
-{f:"Stores",p:"Q4 2026",t:"Store operations",q:"Hangers can't hold heavier trousers and jeans, and large knits are getting damaged.",a:"We're still working on this one.",by:"Retail and Buying",s:"Still working on it"}
+{f:"Stores",p:"Q4 2026",t:"Store operations",q:"Hangers can't hold heavier trousers and jeans, and large knits are getting damaged.",a:"Retail and Buying are still working on a better option for heavier items. We'll update this answer as soon as there's a decision.",by:"Retail and Buying",s:"Still working on it"}
 ];
 // ---- Web & Warehouse history (Q4 2023 – Q3 2026) ----
 // [quarter, topic, question, answer ("" = not answered yet), answered by, A=Answered P=In progress S=Still working on it]
 const WW = [
-["Q4 2023","Facilities","There's no heating in the LPA warehouse, and the shutter is often left open.","Thanks for flagging this – Facilities know about it and are looking into it.","Facilities","A"],
-["Q4 2023","Uniform","Uniform is fine in summer but too cold in winter – it's hard to work in coats and gloves.","This is with Finance as a bigger project.","Finance","P"],
+["Q4 2023","Facilities","There's no heating in the LPA warehouse, and the shutter is often left open.","Thanks for flagging this. Facilities know about both the heating and the shutter being left open, and they're looking at how to fix them.","Facilities","A"],
+["Q4 2023","Uniform","Uniform is fine in summer but too cold in winter – it's hard to work in coats and gloves.","Fair point. This has gone to Finance as part of a bigger uniform project, so it may take a while, but it's on their list.","Finance","P"],
 ["Q4 2023","OB Eats","Support office cuts into warehouse lunch times at OB Eats, and the timing doesn't work for drivers.","Comms reinforced to follow the timetable, and Ops are managing the queues.","Internal Comms and Ops","A"],
 ["Q4 2023","Warehouse space","There isn't enough equipment on busy days, like skates and crates.","Extra equipment has been ordered, and Web has enough kept in racking and storage.","Warehouse management","A"],
 ["Q4 2023","Recruitment","Some new starters weren't fully onboarded.","Warehouse management are working with Recruitment so nobody gets missed during onboarding.","Warehouse management and Recruitment","A"],
 ["Q4 2023","Recruitment","Can temps and agency workers be told which OB bus routes work best?","Recruitment are making sure agencies pass on all the onboarding information.","Recruitment","A"],
 ["Q4 2023","Health and safety","Crates aren't always weighed because of queues for the scales.","Managers are reinforcing that everyone must wait for the scales – safety comes before KPIs.","Warehouse management and H&S","A"],
 ["Q4 2023","People and pay","Can drivers and overnight workers get an anti-social hours premium?","Pay is under constant review and a review has just been done, so big changes are unlikely soon.","People","A"],
-["Q4 2023","Facilities","Can we have a smoking shelter and covered seating outside?","We've passed this to Facilities to look at.","Facilities","P"],
+["Q4 2023","Facilities","Can we have a smoking shelter and covered seating outside?","Thanks for the idea. We've passed it to Facilities to look at what's possible on site.","Facilities","P"],
 ["Q1 2024","Health and safety","Not everyone is getting the right training on machinery and equipment.","H&S are working with warehouse teams on induction and equipment training, including a warehouse induction sign-off.","H&S","A"],
-["Q1 2024","Facilities","There aren't enough working toilets, especially over Peak.","We're looking at an alternative drainage contractor for a better service.","Facilities","P"],
-["Q1 2024","Facilities","Stock Control doesn't have enough desk space.","This was looked at, but the proposed solution isn't going ahead for now.","Facilities","A"],
+["Q1 2024","Facilities","There aren't enough working toilets, especially over Peak.","Facilities know this is a real problem, especially at peak. They're looking at a different drainage contractor to get a better, faster service.","Facilities","P"],
+["Q1 2024","Facilities","Stock Control doesn't have enough desk space.","Facilities looked at options for more desk space in Stock Control. The solution they found isn't going ahead for now, but they know it's still an issue.","Facilities","A"],
 ["Q1 2024","Facilities","Is outdoor seating planned at LPA?","We're waiting on the landlord to approve a fence so an outdoor space can be created.","Facilities","P"],
-["Q1 2024","Site security","The LPA fire exit is kept open during reception works – who's responsible for it?","Returns are responsible for opening and closing it.","Facilities","A"],
-["Q1 2024","OB Eats","People queue with multiple tickets, and Goods In slots don't fit with unloading.","Anyone with a timing issue can ask Ops for an alternative time.","Ops","A"],
-["Q1 2024","Comms","Stores are sending back boxes that are too heavy.","We've reminded stores about box weights.","Internal Comms","A"],
+["Q1 2024","Site security","The LPA fire exit is kept open during reception works – who's responsible for it?","The Returns team are responsible for opening and closing this fire exit while the reception works are going on.","Facilities","A"],
+["Q1 2024","OB Eats","People queue with multiple tickets, and Goods In slots don't fit with unloading.","If your OB Eats slot doesn't work around unloading, ask Ops for a different time and they'll find one that fits.","Ops","A"],
+["Q1 2024","Comms","Stores are sending back boxes that are too heavy.","We've reminded stores about the weight limit for boxes they send back, so they're safe for the warehouse team to lift.","Internal Comms","A"],
 ["Q1 2024","People and culture","Team meetings aren't consistent.","People and L&D are working with team leaders on more frequent, consistent team comms.","People and L&D","P"],
 ["Q1 2024","People and culture","Morale is low in one of the warehouse teams.","We've shared this with Web and Warehouse management, who are looking at how to help.","Warehouse management","P"],
 ["Q1 2024","People and pay","The sickness policy isn't great.","We understand the frustration. Unfortunately, the cost means we can't change the sickness policy right now.","People","A"],
-["Q1 2024","People and pay","The lateness policy feels harsh.","It was recently standardised so it's the same for every area.","People","A"],
+["Q1 2024","People and pay","The lateness policy feels harsh.","The lateness policy was recently standardised so it works the same way in every area of the business.","People","A"],
 ["Q1 2024","People and pay","Only one person in Goods In can be on holiday at a time.","It's a guideline, not a rule – team leaders can flex it based on workload.","Warehouse management","A"],
 ["Q1 2024","People and culture","Appraisals aren't happening consistently.","Team leader vacancies are being filled and the appraisal format is being reviewed. If you haven't had one, raise it with your team leader.","Warehouse management, People and L&D","A"],
-["Q1 2024","People and pay","Why can't holiday be sold back?","Everyone needs proper rest, which is why there's no option to sell holiday.","People","A"],
+["Q1 2024","People and pay","Why can't holiday be sold back?","Holiday is there so everyone gets proper rest, which is why it can't be sold back.","People","A"],
 ["Q1 2024","People and pay","Some people feel they work 15 minutes unpaid before overtime starts.","The overtime policy was reviewed in October 2023, cutting the qualifying time from 30 to 15 minutes. No further change is planned for now.","People","A"],
 ["Q1 2024","People and pay","Workload is uneven across the week, with busy Sundays and Mondays.","We're talking to Retail about delivery schedules to even out the workload.","People and Retail","P"],
 ["Q2 2024","Joy at Work","Joy at Work links go to personal email, so people can't complete it at work.","You can still use personal email, and we'll make clear you don't need to do it in your own time.","Internal Comms","A"],
@@ -154,63 +165,63 @@ const WW = [
 ["Q2 2024","Joy at Work","QR codes don't work when people don't have their phones on them.","QR codes will stay, but won't be the only option for Web and Warehouse.","Internal Comms","A"],
 ["Q2 2024","Joy at Work","Some people feel they're answering the same questions every year.","We'll explain why we ask the same questions each year.","Internal Comms","A"],
 ["Q2 2024","Training","Many people from one team can't go to a workshop at once.","We'll look at running more sessions of popular workshops.","L&D","P"],
-["Q2 2024","Training","How do we find out about workshops?","We'll use posters and noticeboards more.","L&D","A"],
-["Q2 2024","IT and kit","Driver scanners are slow and glitchy.","Under review with IT, looking at costs and sign-off.","IT","P"],
+["Q2 2024","Training","How do we find out about workshops?","We'll put workshops on posters and noticeboards too, so you don't only hear about them online.","L&D","A"],
+["Q2 2024","IT and kit","Driver scanners are slow and glitchy.","IT know the driver scanners are a problem and are working through the costs and sign-off for a fix.","IT","P"],
 ["Q2 2024","Facilities","The Unit F shutter needs better signage for couriers.","Agreed – signage is being arranged with Design.","Facilities","P"],
-["Q2 2024","Comms","Can people be reminded to check their address is correct?","Added to the October payslip message.","Internal Comms","A"],
+["Q2 2024","Comms","Can people be reminded to check their address is correct?","Good idea – we added a reminder to check your address to the October payslip message.","Internal Comms","A"],
 ["Q2 2024","Facilities","Can we have a coffee machine in Unit E?","It's not something we can do right now, but we've kept a note of the idea.","Facilities","A"],
 ["Q2 2024","Facilities","Umbrellas on the outdoor tables.","Sorted – thanks for suggesting it.","Facilities","A"],
 ["Q2 2024","Facilities","Can we have an awning over the tables?","It's not something we can do right now, but we've kept a note of the idea.","Facilities","A"],
 ["Q2 2024","Facilities","Unit E needs a men's toilet all year, not just at Peak.","The toilets have now been gendered, so this should be sorted.","Facilities","A"],
 ["Q2 2024","Facilities","The Unit F leak makes the extractor fans run, so it gets hot and steamy.","Landlord repairs didn't fix it, so we're looking at removing the fans.","Facilities","P"],
-["Q2 2024","People and pay","Overtime is meant to be optional, but it doesn't feel that way.","We've talked this through with team leaders.","Warehouse management","A"],
-["Q2 2024","Warehouse space","The same few Goods In people are always asked to pick – could there be a rota?","We've talked this through with team leaders.","Warehouse management","A"],
-["Q2 2024","Facilities","It's much hotter under the mezzanine.","We've looked at it, but it's too costly to do right now.","Facilities","A"],
+["Q2 2024","People and pay","Overtime is meant to be optional, but it doesn't feel that way.","Overtime should always be optional, and we've talked this through with team leaders. If it still doesn't feel that way, let your rep know and we'll raise it again.","Warehouse management","A"],
+["Q2 2024","Warehouse space","The same few Goods In people are always asked to pick – could there be a rota?","We've talked this through with team leaders. If it's still the same few people being asked, let your rep know and we'll raise it again.","Warehouse management","A"],
+["Q2 2024","Facilities","It's much hotter under the mezzanine.","We know it's much hotter under the mezzanine. Facilities have looked at the options, but the cost is too high to go ahead right now.","Facilities","A"],
 ["Q2 2024","Training","Can Web and Warehouse have mentor sessions?","Great idea – we've passed it to L&D.","L&D","P"],
-["Q2 2024","Vending and kitchen","More variety in the vending machine.","We've asked our supplier for more variety.","Facilities","P"],
-["Q2 2024","Vending and kitchen","A bigger toaster for Unit F.","New toasters are in.","Facilities","A"],
+["Q2 2024","Vending and kitchen","More variety in the vending machine.","We've asked our vending supplier to add more variety to the machine.","Facilities","P"],
+["Q2 2024","Vending and kitchen","A bigger toaster for Unit F.","New, bigger toasters are now in Unit F.","Facilities","A"],
 ["Q2 2024","Facilities","Is the Unit F kitchen being upgraded?","Yes – costs are agreed and it's going ahead.","Facilities","A"],
-["Q2 2024","Site security","Could swipe cards be used to clock in?","Not possible right now, but we'll bear it in mind.","IT and Warehouse management","A"],
+["Q2 2024","Site security","Could swipe cards be used to clock in?","Using swipe cards to clock in isn't possible right now, but we'll keep it in mind for the future.","IT and Warehouse management","A"],
 ["Q2 2024","Warehouse space","Can agency tablets be moved to suit different heights?","We've passed this to the agency to sort.","Warehouse management","P"],
 ["Q2 2024","Facilities","The gym needs water and a barbell stand.","Water is sorted and a barbell stand is being looked at.","Facilities","P"],
 ["Q2 2024","People and pay","Can hourly paid team members use holiday buy?","Yes – anyone hourly paid on 24+ hours can now apply, the same as stores.","People","A"],
 ["Q2 2024","People and pay","Can payroll run a session for hourly paid Web and Warehouse team members?","This can be covered alongside the holiday buy update.","People","P"],
 ["Q2 2024","Uniform","Can we buy uniform and workwear at cost?","Yes – you can buy at cost price with a payroll deduction form.","People","A"],
 ["Q2 2024","People and pay","How are extra long-service holiday days added?","You need two complete years worked before 1st May to be eligible.","People","A"],
-["Q2 2024","Facilities","Returns needs a better heater.","This is a bigger project Facilities are working on.","Facilities","P"],
+["Q2 2024","Facilities","Returns needs a better heater.","Facilities are working on a better heater for Returns as part of a bigger project, so it may take a little longer.","Facilities","P"],
 ["Q2 2024","Comms","Can parcel deliveries be flagged by email, like other teams?","Facilities agree the post process needs changing and are working on it.","Facilities","P"],
 ["Q2 2024","Facilities","Can a drop box be added outside?","We're working this out and will confirm soon.","Facilities","P"],
 ["Q2 2024","Comms","Can we help raise awareness of the football team?","We're gathering photos and information to share.","Internal Comms","A"],
 ["Q3 2024","Facilities","The Unit E meeting pod is too small and too visible for private conversations.","Extra meeting space is planned in the loft.","Facilities","P"],
-["Q3 2024","Facilities","Agency belongings are left in kitchens, and cage lockers are too small.","To be reviewed before Peak 2025.","Facilities","P"],
+["Q3 2024","Facilities","Agency belongings are left in kitchens, and cage lockers are too small.","Facilities planned to review where agency team members can keep their belongings, including locker sizes, ahead of Peak 2025.","Facilities","P"],
 ["Q3 2024","Warehouse space","Some Unit G racking can't be used because it's unsafe.","Racking maintenance and repairs are being carried out.","Facilities","A"],
 ["Q3 2024","Facilities","LPA heating needs another look.","Changes are being made to manage heating better.","Facilities","P"],
-["Q3 2024","Facilities","More toilets are needed in Unit E, especially for men.","We're looking into this and will update you when we know more.","Facilities","P"],
+["Q3 2024","Facilities","More toilets are needed in Unit E, especially for men.","Facilities are looking into more toilets in Unit E, especially for men, and we'll update you when we know more.","Facilities","P"],
 ["Q3 2024","Health and safety","Fire exits are being left open for air.","Fire exits need to stay closed for everyone's safety – report it if you see one open.","Facilities","A"],
 ["Q3 2024","Facilities","11 light strips under the mezzanine are out.","These have been fixed – thanks for letting us know.","Facilities","A"],
 ["Q3 2024","Facilities","The gym needs a barbell stand.","Use the squat rack, which doubles as a barbell stand.","Facilities","A"],
 ["Q3 2024","Facilities","Water under the mezzanine is wetting wires and stopping the extractor fans.","We're working on this with the landlord.","Facilities","P"],
-["Q3 2024","Facilities","Could the council light the alley to the station?","We're looking into this and will update you when we know more.","Facilities","P"],
+["Q3 2024","Facilities","Could the council light the alley to the station?","Facilities are looking into whether the council could light the alley to the station, and we'll update you when we know more.","Facilities","P"],
 ["Q3 2024","OB Eats","Could OB Eats be one day at Davis Road and one at LPA?","We looked at this, but splitting OB Eats across two sites wouldn't be cost effective.","Ops","A"],
-["Q3 2024","OB Eats","Can OB Eats run later for the late shift?","We're looking into this and will update you when we know more.","Ops","P"],
-["Q3 2024","People and pay","Can overtime be looked at again?","We're looking into this and will update you when we know more.","People","P"],
-["Q3 2024","People and pay","Can overtime rates go up?","Overtime rates are staying the same for now.","People","A"],
+["Q3 2024","OB Eats","Can OB Eats run later for the late shift?","Ops are looking into whether OB Eats can run later for the late shift, and we'll update you when we know more.","Ops","P"],
+["Q3 2024","People and pay","Can overtime be looked at again?","The People team are looking at overtime again, and we'll update you when we know more.","People","P"],
+["Q3 2024","People and pay","Can overtime rates go up?","Overtime rates are staying the same for now. Pay is reviewed every year, so this can be raised again then.","People","A"],
 ["Q3 2024","People and pay","Could there be a weekend bus?","We're checking demand with weekend team leaders.","People","P"],
-["Q3 2024","Warehouse space","Unit E bays could be used more efficiently.","We're looking into this and will update you when we know more.","Warehouse management","P"],
-["Q3 2024","Warehouse space","Forklifts on charge and excess items in Unit G slow down picking.","We're looking into this and will update you when we know more.","Warehouse management and Facilities","P"],
+["Q3 2024","Warehouse space","Unit E bays could be used more efficiently.","Warehouse management are looking at how Unit E bays could be used better, and we'll update you when we know more.","Warehouse management","P"],
+["Q3 2024","Warehouse space","Forklifts on charge and excess items in Unit G slow down picking.","Warehouse management and Facilities are looking at how to keep forklifts on charge and extra stock out of the way of picking.","Warehouse management and Facilities","P"],
 ["Q3 2024","Facilities","Vans need WD40 for stiff locks.","WD40 is being provided for the vans.","Warehouse management","A"],
-["Q3 2024","Health and safety","Crates between the warehouse and stores are too heavy, with a risk of injury.","Comms sent to warehouse teams and to stores.","Warehouse and Retail management","A"],
+["Q3 2024","Health and safety","Crates between the warehouse and stores are too heavy, with a risk of injury.","We've reminded both warehouse teams and stores about crate weights, because heavy crates are an injury risk for everyone who lifts them.","Warehouse and Retail management","A"],
 ["Q1 2025","People and pay","Can the long service voucher be for another brand?","The voucher is an OB one because it celebrates your time with us, so it'll stay as it is.","People","A"],
 ["Q1 2025","Facilities","Coat hooks on toilet doors.","Good idea – these have been ordered.","Facilities","A"],
 ["Q1 2025","Site security","The yellow gate is awkward, especially at Unit G.","We're talking this through with H&S.","Facilities and H&S","P"],
-["Q1 2025","People and pay","Can we attend the Aviva pension meeting in work time?","Yes, and rooms are booked for it.","People","A"],
-["Q1 2025","People and pay","We'd like more information on pensions.","Drop-in sessions are being held.","People","A"],
+["Q1 2025","People and pay","Can we attend the Aviva pension meeting in work time?","Yes – you can go to the pension meeting in work time, and rooms have been booked for it.","People","A"],
+["Q1 2025","People and pay","We'd like more information on pensions.","We're running pension drop-in sessions where you can come along and ask questions.","People","A"],
 ["Q1 2025","Facilities","Can the table umbrellas go back out?","We're looking at it – it could work if someone takes them down at the end of each shift.","Facilities","P"],
-["Q1 2025","Facilities","Will there be outside seating at LPA?","We've passed this to the right team to look at.","Facilities","P"],
+["Q1 2025","Facilities","Will there be outside seating at LPA?","We've passed this to Facilities, who are looking at outdoor seating at LPA. There's a more recent update on this from Support Office in Q2 2026.","Facilities","P"],
 ["Q1 2025","People and pay","Hospital appointments – annual leave or sick leave?","Book them outside work hours where you can. Otherwise they count as sickness, or hours can be rescheduled where possible.","People","A"],
 ["Q1 2025","Warehouse space","Some crates don't stack well – can they be phased out?","We've shared this with managers to look at.","Warehouse management","P"],
-["Q1 2025","Facilities","Unit E needs brighter lighting now the temporary lights have gone.","Facilities are looking at an interim solution.","Facilities","P"],
-["Q1 2025","General","Are more charity clothing drops planned?","We've passed this to the right team to look at.","Charity team","P"],
+["Q1 2025","Facilities","Unit E needs brighter lighting now the temporary lights have gone.","Facilities are looking at a temporary fix to brighten Unit E until a longer-term lighting solution is in place.","Facilities","P"],
+["Q1 2025","General","Are more charity clothing drops planned?","We've passed this to the charity team to look at.","Charity team","P"],
 ["Q1 2025","Finance","How did we do in 2024?","Results will be shared once the numbers are final.","Finance","A"],
 ["Q1 2025","People and pay","Could more OB temps be hired instead of agency?","We're working on the right mix of OB temps and agency for busy periods.","People and Warehouse management","P"],
 ["Q1 2025","Wellbeing","Men's mental health needs more support.","We're arranging sessions with Andy's Man Club.","People","A"],
@@ -221,20 +232,20 @@ const WW = [
 ["Q2 2025","Training","Do different teams see different things on 360Learning?","A little – it adapts to each person.","L&D","A"],
 ["Q2 2025","Training","Drivers aren't on the app – how can it be more accessible?","Drivers' training is on the app, so it's important everyone can use it. Ask your team leader if you need help getting set up.","L&D","A"],
 ["Q2 2025","Training","Can 360Learning be translated into other languages?","Translation costs extra, but we'll look at it if 50 or more people need it.","L&D","P"],
-["Q2 2025","People and pay","Drivers and the Pick team aren't happy with the extended rotas.","This has now been sorted.","People","A"],
-["Q2 2025","Facilities","The bike shed roof needs repairing.","Sorted – thanks for suggesting it.","Facilities","A"],
+["Q2 2025","People and pay","Drivers and the Pick team aren't happy with the extended rotas.","The extended rotas have now been sorted – thanks to everyone who raised it.","People","A"],
+["Q2 2025","Facilities","The bike shed roof needs repairing.","The bike shed roof has been repaired – thanks for flagging it.","Facilities","A"],
 ["Q2 2025","Warehouse space","There's too much cardboard for the compactors and not enough people on them.","","Facilities and Warehouse management","S"],
 ["Q2 2025","People and pay","Can a reason be given when annual leave is refused?","Your manager should always talk to you if they can't approve holiday – if that isn't happening, have a chat with them.","Warehouse management","A"],
 ["Q2 2025","People and pay","Holiday isn't confirmed until the day itself.","Remind your team leader ahead of your day off and talk to them before your holiday.","Warehouse management","A"],
-["Q2 2025","Vending and kitchen","More variety in vending, like Monster.","We're looking into this.","Facilities","P"],
+["Q2 2025","Vending and kitchen","More variety in vending, like Monster.","Facilities are looking into more vending options, like Monster.","Facilities","P"],
 ["Q2 2025","Vending and kitchen","Fruit in the kitchens all year round.","It isn't in our plans right now, but we've kept a note of the idea.","Facilities","A"],
 ["Q2 2025","Vending and kitchen","Sugar caddies for the Web and Pick kitchens.","Good idea – these have been ordered.","Facilities","A"],
 ["Q2 2025","Vending and kitchen","Cups and forks keep going missing.","Thanks for flagging – if you notice it happening, email Facilities and they'll restock.","Facilities","A"],
-["Q2 2025","Vending and kitchen","Can we have ice or a freezer?","Sorted – thanks for suggesting it.","Facilities","A"],
+["Q2 2025","Vending and kitchen","Can we have ice or a freezer?","This has been sorted – thanks for suggesting it.","Facilities","A"],
 ["Q2 2025","Facilities","Returns are happy to put LPA outdoor seating out and bring it in.","We're working this out and will confirm soon.","Facilities","P"],
 ["Q2 2025","Facilities","Unit E needs brighter lighting at the far end.","A refurbishment is happening alongside the new mezzanine.","Facilities","P"],
 ["Q2 2025","Facilities","Double adaptors for fans and lights on benches.","","Facilities","S"],
-["Q2 2025","Warehouse space","Crates and skates are building up by the Unit F entrance.","Being discussed with team leaders.","Warehouse management","P"],
+["Q2 2025","Warehouse space","Crates and skates are building up by the Unit F entrance.","We've raised this with team leaders, who are looking at how to keep the Unit F entrance clear.","Warehouse management","P"],
 ["Q2 2025","Health and safety","Racking inspections need feedback from external checkers.","Agreed with the contractor that they'll provide feedback.","H&S","A"],
 ["Q3 2025","People and pay","The warehouse shut at short notice, so people had to use leave and change plans.","We've looked at how this happened, and it won't happen this way again.","Warehouse management","A"],
 ["Q3 2025","Facilities","Drivers leave the LPA returns shutters open – signage is needed.","A sign is going up by the shutters.","Facilities","A"],
@@ -244,8 +255,8 @@ const WW = [
 ["Q3 2025","Warehouse space","The pick area is very cramped, with not enough people on housekeeping.","We've fed this back to management, who are looking at whether there's a case for more team members.","Warehouse management","P"],
 ["Q3 2025","People and pay","Agency workers seem to be paid more.","Agency team members are paid the same – the extra cost goes to the agency in fees.","People","A"],
 ["Q3 2025","Site security","Scrap metal collectors are getting onto site.","We've raised the gate code with the landlord, and railings are being added.","Facilities","P"],
-["Q3 2025","Facilities","Office windows at Davis Road are left open.","Reminder sent to heads of department.","Facilities","A"],
-["Q3 2025","Facilities","Any update on the warehouse leak?","We're waiting on the landlord to fix this.","Facilities","P"],
+["Q3 2025","Facilities","Office windows at Davis Road are left open.","We've reminded heads of department to make sure office windows at Davis Road are closed.","Facilities","A"],
+["Q3 2025","Facilities","Any update on the warehouse leak?","The leak needs fixing by the landlord, and Facilities are following it up with them.","Facilities","P"],
 ["Q4 2025","Facilities","When is the LPA fence and gates work happening?","We know this has taken a long time. The fences have now been approved, and Facilities are getting a quote for the work.","Facilities","P"],
 ["Q4 2025","Facilities","When will upgraded heaters go in at LPA?","Some heating has already been upgraded, with good feedback. The rest is due within two years.","Facilities","P"],
 ["Q4 2025","People and pay","Could team leaders have a 40-hour contract?","","People","S"],
@@ -259,35 +270,35 @@ const WW = [
 ["Q4 2025","Training","Training for new team members needs to be more consistent.","Being reviewed, with improvements planned in 2026.","L&D","P"],
 ["Q4 2025","Health and safety","Drivers are reporting heavy crates.","H&S have asked team leaders and managers to tighten the process.","H&S","P"],
 ["Q4 2025","Warehouse space","The Lions unit is very busy and both shutters are blocked.","We'll review how the space is used – there's a lot happening in one area.","Warehouse management","P"],
-["Q4 2025","Facilities","Unit G shutters are broken and Unit E only opens halfway.","Waiting on a part – the shutter keeps getting hit.","Facilities","P"],
+["Q4 2025","Facilities","Unit G shutters are broken and Unit E only opens halfway.","Facilities are waiting on a part to fix the shutters. They keep getting damaged when they're hit, so take care around them.","Facilities","P"],
 ["Q1 2026","Training","Many team members don't speak English – can 360Learning be translated?","L&D are getting a final price for translation to put forward for sign-off.","L&D","P"],
 ["Q1 2026","General","The quality of recent new starters has been great.","Lovely to hear – we've passed this on to Recruitment.","Recruitment","A"],
 ["Q1 2026","Health and safety","We don't always hear back on health and safety issues we raise.","We're looking at how H&S updates reach everyone, so nothing gets missed.","H&S","P"],
 ["Q1 2026","Site security","Concern about fire exits now that doors need a pass.","Magnetic fire doors open automatically when the fire alarm goes off.","Facilities","A"],
-["Q1 2026","Health and safety","No register is taken during fire drills.","We've passed this to H&S.","H&S","P"],
+["Q1 2026","Health and safety","No register is taken during fire drills.","We've passed this to H&S so they can look at taking a register during future fire drills.","H&S","P"],
 ["Q1 2026","Facilities","The mezzanine is hot since the air con was reconnected.","Industrial fans will be provided over summer.","Facilities","A"],
 ["Q1 2026","Payroll","When pay errors are corrected, it can happen without warning.","We're setting out a clear payroll query process and briefing team leaders.","Payroll","P"],
 ["Q1 2026","People and pay","How do we show long-serving team members they're valued?","We've taken this to the Leadership Team.","People","P"],
 ["Q1 2026","Driver management","Driving in red weather warnings feels unsafe.","Raised with warehouse management to agree when weather warnings should stop travel.","Warehouse management","P"],
 ["Q1 2026","Health and safety","Crates are too heavy and the scales are broken.","Scales to be repaired, with regular reminders of weight limits.","Warehouse management","P"],
-["Q1 2026","OB Eats","What's happening with OB Eats for drivers?","Ops are speaking to the driver manager.","Ops","P"],
+["Q1 2026","OB Eats","What's happening with OB Eats for drivers?","Ops are talking to the driver manager about how OB Eats can work for drivers.","Ops","P"],
 ["Q1 2026","Driver management","The team WhatsApp group is being used on days off.","Guidelines on how and when to use it have been shared.","Driver management","A"],
 ["Q1 2026","Facilities","Gas canisters and e-bikes are being stored in the bike shed.","The contractor has been asked to remove the canisters.","Facilities","P"],
-["Q1 2026","Facilities","Can the pool table come back?","It's been reinstated.","Warehouse management","A"],
+["Q1 2026","Facilities","Can the pool table come back?","Yes – the pool table is back.","Warehouse management","A"],
 ["Q1 2026","Warehouse space","Replenishment work could be shared more evenly between shifts.","We've shared this with warehouse management.","Warehouse management","P"],
 ["Q2 2026","IT and kit","Team members are using personal phones to translate work content.","","People","S"],
 ["Q2 2026","People and pay","The Assistant Team Leader pay differential seems too small.","The differential is bigger than stated. Rates are reviewed every year, and this can be looked at again in the pay review.","People","A"],
-["Q2 2026","People and pay","Could breaks be paid after long service?","Not possible, but we'll look at recognising length of service in the benefits review.","People","A"],
+["Q2 2026","People and pay","Could breaks be paid after long service?","Paid breaks aren't possible, but we'll look at other ways to recognise length of service in the benefits review.","People","A"],
 ["Q2 2026","People and pay","Why don't we offer health insurance?","It's a cost to the business, but it'll be considered in this year's benefits review.","People","A"],
 ["Q2 2026","People and pay","The Westfield Health cash plan isn't on Web Fulfilment job ads.","Right now the cash plan is offered on the night shift only.","People","A"],
 ["Q2 2026","Warehouse space","Goods In hasn't changed in 10 years and volume has outgrown it.","We hear you, and we've shared this with warehouse management.","Warehouse management","S"],
 ["Q2 2026","Warehouse space","Unit E mezzanine stacking wastes space.","It's being redesigned for web-only stock, which will almost remove stacking at height.","Warehouse management","A"],
 ["Q2 2026","Warehouse space","Cages aren't cleared after the morning shift.","Let your team leader know, so they can sort it out with the other shifts.","Warehouse management","A"],
 ["Q2 2026","Site security","Doors are wedged open because people don't have passes.","Doors must never be wedged open. We're agreeing a named owner and process for passes.","Facilities","P"],
-["Q2 2026","Facilities","When will the blocks and seating be removed?","Ongoing with the landlord.","Facilities","P"],
+["Q2 2026","Facilities","When will the blocks and seating be removed?","Removing the blocks and seating needs the landlord's agreement, and Facilities are still working on it with them.","Facilities","P"],
 ["Q2 2026","Facilities","EV chargers at Davis Road.","The LPA charger has plenty of capacity and is available to everyone.","Facilities","A"],
 ["Q2 2026","Facilities","A smoking area for Units E and F.","Not needed at the moment, but we're checking whether the cleaning team need one.","Facilities","P"],
-["Q2 2026","IT and kit","It takes ages to find a scanner that works.","wifi was boosted, but the team say it's still an issue, so IT are looking again.","IT","P"],
+["Q2 2026","IT and kit","It takes ages to find a scanner that works.","The wifi was boosted, but the team say finding a working scanner is still a problem, so IT are looking at it again.","IT","P"],
 ["Q2 2026","IT and kit","PVX devices only work near Goods In.","IT are checking whether licensing, rather than wifi, is the real problem.","IT","P"],
 ["Q2 2026","IT and kit","PVX updates happen at busy times.","Updates are announced months ahead and cause little disruption. Weekends are the least busy option, and this has been fed back.","IT","P"],
 ["Q2 2026","Comms","Overtime should be shared digitally, not just pinned up.","This was marked as done, but the team say nothing's changed, so we've gone back for an answer.","Warehouse management","P"],
@@ -300,7 +311,7 @@ const WW = [
 ["Q3 2026","Facilities","There are ladies-only and inclusive toilets, but no men's-only.","","Facilities","S"],
 ["Q3 2026","Facilities","Are portable toilets being considered?","","Facilities","S"],
 ["Q3 2026","Facilities","There's a smell from a pipe in Unit G.","","Facilities","S"],
-["Q3 2026","Facilities","Positive feedback on the new cleaning sign-off sheets.","Thank you – passed on.","Facilities","A"],
+["Q3 2026","Facilities","Positive feedback on the new cleaning sign-off sheets.","Thank you – we've passed this on to Facilities and the cleaning team.","Facilities","A"],
 ["Q3 2026","People and pay","Why do top performers get the same pay rise as everyone else?","","People","S"],
 ["Q3 2026","People and culture","OB values like saying hello aren't landing – it feels upstairs/downstairs.","","People","S"],
 ["Q3 2026","Careers","Interest in a warehouse experience day.","","People","S"],
@@ -312,7 +323,7 @@ const WW = [
 ["Q3 2026","Health and safety","Why are people using more water? Worth understanding.","","People and H&S","S"]
 ];
 const SMAP={A:"Answered",P:"In progress",S:"Still working on it"};
-WW.forEach(r=>DATA.push({f:"Web & Warehouse",p:r[0],t:r[1],q:r[2],a:r[3]||"Not answered yet – we're following this up.",by:r[4],s:SMAP[r[5]]}));
+WW.forEach(r=>DATA.push({f:"Web & Warehouse",p:r[0],t:r[1],q:r[2],a:r[3]||"We're still waiting to hear back from the team who look after this. We're chasing it, and this answer will be updated as soon as we know more.",by:r[4],s:SMAP[r[5]]}));
 
 // ---- Web & Warehouse Q4 2026 (forum 10 November 2026, responses to 2 December) ----
 const WW_Q4_2026 = [
@@ -348,38 +359,38 @@ const WW_Q4_2026 = [
 ["Q4 2026", "Comms", "Policies and inductions aren't available in other languages.", "We're looking at clearer, more visual formats for colleagues with English as a second language.", "People and Internal Comms", "P"],
 ["Q4 2026", "Comms", "Black History Month comms went up two weeks into the month.", "Thanks for spotting it. We'll plan awareness-day comms further ahead.", "Internal Comms", "A"]
 ];
-WW_Q4_2026.forEach(r=>DATA.push({f:"Web & Warehouse",p:r[0],t:r[1],q:r[2],a:r[3]||"Not answered yet – we're following this up.",by:r[4],s:SMAP[r[5]]}));
+WW_Q4_2026.forEach(r=>DATA.push({f:"Web & Warehouse",p:r[0],t:r[1],q:r[2],a:r[3]||"We're still waiting to hear back from the team who look after this. We're chasing it, and this answer will be updated as soon as we know more.",by:r[4],s:SMAP[r[5]]}));
 
 // ---- Stores Q3 2025–Q3 2026 and Support Office Q1–Q3 2026 ----
 const MORE = [
 ["Stores","Q3 2025","Facilities","Most stores have no air con back of house, and no heating in winter.","Let us know when it's extremely hot or cold and we'll do what we can.","H&S","P"],
 ["Stores","Q3 2025","Staff room","Could stores have squash or water filters, like tea and coffee?","Yes – order them through Ops.","Ops","A"],
-["Stores","Q3 2025","Staff room","Could we buy dog treats for the store?","Ops may be able to stock them.","Ops","P"],
-["Stores","Q3 2025","Store operations","Smaller stores feel they aren't a priority.","Thanks for raising this – we've shared it with the Retail team.","Retail","P"],
-["Stores","Q3 2025","Pay","Key holder responsibility is high, with no extra pay.","Thanks for raising this – we've shared it with the People team.","People","P"],
+["Stores","Q3 2025","Staff room","Could we buy dog treats for the store?","Ops are checking whether they can stock dog treats for stores to order.","Ops","P"],
+["Stores","Q3 2025","Store operations","Smaller stores feel they aren't a priority.","We've shared this with the Retail team so they know how smaller stores are feeling. We'll update this answer when they respond.","Retail","P"],
+["Stores","Q3 2025","Pay","Key holder responsibility is high, with no extra pay.","We've shared this with the People team. There's a more recent answer on key holder pay from Q1 2026 on this page too.","People","P"],
 ["Stores","Q3 2025","Recognition","Incentives are hard to hit on smaller contracts.","Incentives should be set pro rata to your contract.","Area managers","A"],
 ["Stores","Q3 2025","Facilities","Repairs are slow – even when a ceiling fell in on the shop floor.","Facilities are raising this with the maintenance contractor.","Facilities","P"],
 ["Stores","Q3 2025","Holidays and leave","Holiday is hard to cover in smaller stores.","","Retail","S"],
-["Stores","Q3 2025","Facilities","A sewage smell lasted two weeks, and customers were leaving.","Facilities are looking at the contractor's service levels.","Facilities","P"],
-["Stores","Q3 2025","Facilities","Stores look tired and need simple touch-ups, like paint.","Checking with Retail on plans for stores that need refreshing.","Facilities and Store Design","P"],
-["Stores","Q3 2025","Facilities","Can you explain how maintenance jobs work, and why some aren't done?","Facilities are feeding this back to the contractor.","Facilities","P"],
+["Stores","Q3 2025","Facilities","A sewage smell lasted two weeks, and customers were leaving.","Facilities are reviewing the contractor's service levels after this, as a smell like that shouldn't go on for two weeks.","Facilities","P"],
+["Stores","Q3 2025","Facilities","Stores look tired and need simple touch-ups, like paint.","Facilities are checking with the Retail team on plans to refresh stores that are looking tired.","Facilities and Store Design","P"],
+["Stores","Q3 2025","Facilities","Can you explain how maintenance jobs work, and why some aren't done?","Facilities are raising this with the maintenance contractor, including why some jobs aren't being completed.","Facilities","P"],
 ["Stores","Q3 2025","Store operations","Two mops aren't enough for busy shop floors.","Better cleaning equipment for bigger stores is being looked at.","Facilities and Ops","P"],
 ["Stores","Q3 2025","Sustainability","Every item comes in a plastic bag, and optimisations need new ones.","","Ops","S"],
-["Stores","Q4 2025","Product","Sizing is way off – one customer tried a 12 and left with a 6.","Thanks – we've shared this with Merchandising and Buying.","Merchandising and Buying","P"],
-["Stores","Q4 2025","Product","Trousers are too long – could we have a full range of leg lengths?","We've fed this back to Buying and Fit.","Buying and Fit","P"],
+["Stores","Q4 2025","Product","Sizing is way off – one customer tried a 12 and left with a 6.","Thanks – this is really useful. We've shared it with Merchandising and Buying, and there's a more recent update on sizing from Q1 2026 on this page too.","Merchandising and Buying","P"],
+["Stores","Q4 2025","Product","Trousers are too long – could we have a full range of leg lengths?","We've shared this with the Buying and Fit teams so they can consider it when planning future ranges.","Buying and Fit","P"],
 ["Stores","Q4 2025","Holidays and leave","Can shift swaps be done through Core?","There are 11 leave types to choose from, and we'll share them with teams.","People","A"],
-["Stores","Q4 2025","Holidays and leave","More flexibility in the six to seven week peak blackout would help.","We've fed this back to the Retail team.","Retail","P"],
-["Stores","Q4 2025","Holidays and leave","Set working patterns are less flexible than before.","We've shared this with Ops and Retail.","Ops and Retail","P"],
-["Stores","Q4 2025","Holidays and leave","Weekend working uses up more leave than expected – could stores buy holiday?","Holiday buy feedback has been shared with Payroll.","Payroll","P"],
-["Stores","Q4 2025","Holidays and leave","Holiday booking is causing tension in some stores.","Thanks for raising this – we've shared it with the People team.","People","P"],
-["Stores","Q4 2025","Holidays and leave","People book holiday 12 months ahead, which feels unreasonable.","Thanks for raising this – we've shared it with the Retail team.","Retail","P"],
-["Stores","Q4 2025","Holidays and leave","Even booking three months ahead is difficult in a small team.","Thanks for raising this – we've shared it with the Retail team.","Retail","P"],
-["Stores","Q4 2025","Holidays and leave","Christmas Day and Boxing Day have to be booked as holiday, and there aren't enough shifts to swap.","If you can work another day that week, that's an option.","Retail","A"],
-["Stores","Q4 2025","Holidays and leave","You can't have your birthday off at peak.","You can arrange another day off instead.","Retail","A"],
-["Stores","Q4 2025","Holidays and leave","Managers offer different levels of flexibility.","Thanks for raising this – we've shared it with the Retail team.","Retail","P"],
+["Stores","Q4 2025","Holidays and leave","More flexibility in the six to seven week peak blackout would help.","We've shared this with the Retail team. Holiday rules are now part of a wider policy review – see the Q3 2026 answers on this page.","Retail","P"],
+["Stores","Q4 2025","Holidays and leave","Set working patterns are less flexible than before.","We've shared this with Ops and Retail. A project on rotas and shift swaps is now under way – see the Q1 2026 answers on this page.","Ops and Retail","P"],
+["Stores","Q4 2025","Holidays and leave","Weekend working uses up more leave than expected – could stores buy holiday?","We've shared your feedback on weekend working and holiday buy with Payroll, so they can look at it.","Payroll","P"],
+["Stores","Q4 2025","Holidays and leave","Holiday booking is causing tension in some stores.","We've shared this with the People team. Holiday rules are now part of a wider policy review – see the Q3 2026 answers on this page.","People","P"],
+["Stores","Q4 2025","Holidays and leave","People book holiday 12 months ahead, which feels unreasonable.","We've shared this with the Retail team. Holiday rules are now part of a wider policy review – see the Q3 2026 answers on this page.","Retail","P"],
+["Stores","Q4 2025","Holidays and leave","Even booking three months ahead is difficult in a small team.","We've shared this with the Retail team. Holiday rules are now part of a wider policy review – see the Q3 2026 answers on this page.","Retail","P"],
+["Stores","Q4 2025","Holidays and leave","Christmas Day and Boxing Day have to be booked as holiday, and there aren't enough shifts to swap.","If you'd rather not use holiday, you can ask to work another day that week instead – talk to your manager.","Retail","A"],
+["Stores","Q4 2025","Holidays and leave","You can't have your birthday off at peak.","Peak is our busiest time, so birthdays off can't always happen then, but you can arrange another day off instead.","Retail","A"],
+["Stores","Q4 2025","Holidays and leave","Managers offer different levels of flexibility.","We've shared this with the Retail team. Managers do have discretion, and reasonable requests should be considered – this is now part of a wider holiday policy review.","Retail","P"],
 ["Stores","Q4 2025","Discounts","Could staff discount be improved?","Conversations are ongoing – it comes down to margin.","Merchandising, Retail and Leadership","P"],
 ["Stores","Q4 2025","Discounts","Temps don't get the same discount as everyone else.","We're looking at the contract to add the enhanced discount.","Retail","P"],
-["Stores","Q4 2025","Store operations","Shop floors are hard to keep clean – could stores get better equipment or a deep clean?","Deep cleans aren't a cost we can take, but tell us about specific cleaning products that don't work.","Retail","A"],
+["Stores","Q4 2025","Store operations","Shop floors are hard to keep clean – could stores get better equipment or a deep clean?","Deep cleans aren't a cost we can take on right now. But if specific cleaning products aren't working, tell us which ones and we'll look at alternatives.","Retail","A"],
 ["Stores","Q1 2026","Product","Sizing is inconsistent, so customers spend ages in fitting rooms.","Fed back to Tech and Fit, who've rechecked items. Some oversized fits are intentional, and improvements take time because of long buying lead times.","Tech and Fit","P"],
 ["Stores","Q1 2026","Product","Knitwear bobbles, doesn't last and sizing varies, so returns are high.","The product team are aware and working on solutions, and feedback has gone to Fit and Buying.","Product and Buying","P"],
 ["Stores","Q1 2026","Store operations","Wooden hangers misshape knitwear.","Alternative hanger grips are being looked at.","Retail and Buying","P"],
@@ -389,7 +400,7 @@ const MORE = [
 ["Stores","Q1 2026","Store operations","Could stores have an annual deep clean?","Annual deep cleans aren't affordable. Report cleaning product issues to Facilities on StorIQ, with examples.","Facilities","A"],
 ["Stores","Q1 2026","Pay","Key holders open and close but get no extra pay.","All team members are expected to be key holders, which covers opening and closing only. Concerns are being reviewed.","People and Retail","P"],
 ["Stores","Q1 2026","Training","Team members without manager titles are doing higher-level duties without training.","Key holder training is being reviewed, including cashing up.","People and Retail","P"],
-["Stores","Q1 2026","Pay","No extra pay or recognition for unsociable hours, like early deliveries.","Being looked into, with a report back to teams.","People and Retail","P"],
+["Stores","Q1 2026","Pay","No extra pay or recognition for unsociable hours, like early deliveries.","The People and Retail teams are looking into this and will report back to stores.","People and Retail","P"],
 ["Stores","Q1 2026","Recognition","Store incentive prizes aren't motivating.","Suggest better prizes to your store manager and we'll pass the ideas on.","Retail","P"],
 ["Stores","Q1 2026","IT and tills","Printing gift receipts at peak means logging back into the till.","Can't be fixed on the current tills, but it's being considered for future upgrades.","Retail and IT","A"],
 ["Stores","Q1 2026","Store experience","How are customers reacting to the new carrier bags and tissue?","In-store feedback is neutral to positive, and the tissue feels more premium. We won't respond to online criticism.","Marketing","A"],
@@ -416,7 +427,7 @@ const MORE = [
 ["Stores","Q3 2026","Pay","Could OB rejoin the Living Wage Foundation, and pay more for long service?","OB benchmarks against higher-paying retailers and stays above National Minimum Wage rather than seeking accreditation. Paying more for the same role by length of service risks age discrimination.","People","A"],
 ["Stores","Q3 2026","Training","Key tasks like cash up and banking sit with just a few people.","Everyone should be trained to the level of their contract. Store managers can use spare hours for cross-training.","Retail","P"],
 ["Stores","Q3 2026","Store operations","Four-hour shifts never cover closing duties.","This depends on each store's rota, and is part of the wider upskilling conversation.","Retail","A"],
-["Stores","Q3 2026","Store experience","Can the store playlist be refreshed?","Core songs are deliberate, for brand recognition, and every song is approved centrally.","Marketing","A"],
+["Stores","Q3 2026","Store experience","Can the store playlist be refreshed?","Some core songs stay on purpose, because they help customers recognise the brand, and every song is approved centrally.","Marketing","A"],
 ["Stores","Q3 2026","IT and tills","Birthday cards aren't scanning at the till.","Raise a StorIQ ticket each time, so the product setup can be fixed.","IT and Merchandising","P"],
 ["Stores","Q3 2026","IT and tills","One store isn't picking up new sale prices.","The fix hasn't worked, so IT are looking again.","IT","P"],
 ["Support Office","Q1 2026","Forum process","Can reps be more visible to teams beyond their own?","Reps are introducing themselves to their teams, and we're looking at a suggestion box.","Internal Comms","P"],
@@ -430,26 +441,26 @@ const MORE = [
 ["Support Office","Q2 2026","Vending and kitchen","Diet Coke or Coke Zero in the fridges.","We can't stock it regularly because of the cost, but you can make iced tea and coffee.","Internal Comms","A"],
 ["Support Office","Q2 2026","Vending and kitchen","A toastie maker for the kitchen.","Facilities are looking at whether it can be done safely.","Facilities","P"],
 ["Support Office","Q2 2026","Vending and kitchen","Fruit all year, not just at Christmas.","Being raised with Ops, including fruit during each team's busiest period.","Ops","P"],
-["Support Office","Q2 2026","Vending and kitchen","More food options nearby when local shops are closed.","We've shared this with Ops.","Ops","P"],
+["Support Office","Q2 2026","Vending and kitchen","More food options nearby when local shops are closed.","We've shared this with Ops, who are also looking at a morning breakfast van.","Ops","P"],
 ["Support Office","Q2 2026","Vending and kitchen","Could a breakfast van come in the morning?","We'll look at approaching a local provider.","Ops","P"],
 ["Support Office","Q2 2026","Vending and kitchen","The powdered oat milk isn't popular.","Coconut and almond milk are now available.","Facilities","A"],
-["Support Office","Q2 2026","Facilities","OB-branded soap in the toilets.","Not affordable given how quickly it's used. The current UK-made sustainable soap is staying.","Facilities","A"],
+["Support Office","Q2 2026","Facilities","OB-branded soap in the toilets.","OB-branded soap isn't affordable given how quickly it's used, so we're keeping the current soap, which is UK-made and sustainable.","Facilities","A"],
 ["Support Office","Q2 2026","Facilities","OB artwork in LPA reception and meeting rooms.","Reception won't be changed, but meeting rooms will get values-branded boards.","Facilities and Design","P"],
 ["Support Office","Q2 2026","Facilities","Air fresheners in the toilets.","Ordered for the cleaners to place in toilets and phone pods.","Facilities","A"],
 ["Support Office","Q2 2026","Facilities","Can meeting pods be bookable?","Pods are kept free for short calls and private conversations, so they can't be booked.","Facilities","A"],
 ["Support Office","Q2 2026","Facilities","How do we know when QC furniture is available?","QC now email whenever new furniture is added.","QC","A"],
 ["Support Office","Q2 2026","Facilities","Ceramic toilet signs using our own homeware.","","Facilities","S"],
 ["Support Office","Q2 2026","Facilities","Outdoor seating at LPA.","Benches need the landlord to approve fencing first, which is still pending.","Facilities","P"],
-["Support Office","Q2 2026","Facilities","More EV charging at LPA.","Low use of the current bays is being challenged, because non-EV cars park in them. Waiting on Facilities.","Facilities","P"],
+["Support Office","Q2 2026","Facilities","More EV charging at LPA.","Fewer people use the current bays than expected, partly because non-EV cars park in them, so that's being tackled first. Facilities will come back to us on adding more.","Facilities","P"],
 ["Support Office","Q2 2026","Parking and travel","Parking at LPA is short and there's no clear plan.","Comms went out on designated bays and nearby parking. A longer-term plan is being developed.","Facilities and Internal Comms","P"],
 ["Support Office","Q2 2026","Pay","Could payday move to the last Friday of the month?","This would need a full consultation. It's being raised again, as it comes up at every forum.","Payroll","S"],
 ["Support Office","Q2 2026","Pay","The £10 birthday allowance hasn't gone up with inflation.","","People","S"],
 ["Support Office","Q2 2026","IT and kit","Server and file access drops out most mornings.","It's linked to infrastructure costs – moving to the cloud is preferred but expensive, so there's no fix date yet.","IT","P"],
 ["Support Office","Q2 2026","IT and kit","Duo two-factor fails when you change phone.","","IT","S"],
-["Support Office","Q2 2026","Comms","Use more energetic creators for press days, and bring back team-made content.","We've shared this with the Head of PR and Marketing.","PR and Marketing","P"],
+["Support Office","Q2 2026","Comms","Use more energetic creators for press days, and bring back team-made content.","Thanks for the ideas. We've shared them with the Head of PR and Marketing.","PR and Marketing","P"],
 ["Support Office","Q2 2026","Comms","Could more teams see the marketing content calendar?","Yes – access is available through the web merchandising team.","Marketing","A"],
 ["Support Office","Q2 2026","General","Could we run a Christmas shoebox charity drive?","Being explored, possibly alongside donated stock.","Internal Comms","P"],
-["Support Office","Q2 2026","Facilities","Cushions as a stopgap for outdoor seating at LPA.","Checking with QC for spare cushions.","Facilities","P"],
+["Support Office","Q2 2026","Facilities","Cushions as a stopgap for outdoor seating at LPA.","Good idea – Facilities are checking with QC for spare cushions.","Facilities","P"],
 ["Support Office","Q2 2026","Pay","The £10 daily subsistence allowance is too low abroad.","We'll review this for international travel.","Finance and People","P"],
 ["Support Office","Q2 2026","Holidays and leave","Could office teams have early finishes in summer?","","People and Leadership","S"],
 ["Support Office","Q3 2026","Parking and travel","We need a solution to parking pressure overall.","There are more than 150 spaces across Davis Road and LPA. Tuesday to Thursday are busiest, so adjust your working days where you can, and if Davis Road is full, check LPA.","Facilities","A"],
@@ -463,45 +474,75 @@ const MORE = [
 ["Support Office","Q3 2026","Facilities","The radio in the toilets – people don't want to be heard.","Facilities are looking at what's possible.","Facilities","P"],
 ["Support Office","Q3 2026","Facilities","The LPA bollards are frustrating, though we understand why they're there.","The fences have been approved, and Facilities are getting a quote for the work.","Facilities","P"],
 ["Support Office","Q3 2026","Facilities","Once the fences are done, can we have outdoor seating and a covered smoking area?","Facilities expect to plan outdoor seating and a smoking area once the fences are in.","Facilities","P"],
-["Support Office","Q3 2026","Comms","People go to their line manager first for information.","This is feeding into the channel review.","Internal Comms","P"],
-["Support Office","Q3 2026","Comms","360Learning is used infrequently, and not for socials.","This is feeding into the channel review.","Internal Comms","P"],
-["Support Office","Q3 2026","Comms","Not many people know about the L&D training on offer.","This is feeding into the channel review.","L&D and Internal Comms","P"],
-["Support Office","Q3 2026","Comms","Not many people know about the A–Z of benefits.","This is feeding into the channel review.","People and Internal Comms","P"],
-["Support Office","Q3 2026","Comms","Posters feel too bland.","This is feeding into the channel review.","Internal Comms","P"],
-["Support Office","Q3 2026","Comms","The 360Learning search function is poor.","This is feeding into the channel review.","Internal Comms","P"],
-["Support Office","Q3 2026","Comms","Westfield Health should be promoted more.","This is feeding into the channel review.","Internal Comms","P"]
+["Support Office","Q3 2026","Comms","People go to their line manager first for information.","Thanks – this is exactly the kind of feedback the channel review needs. It's feeding into the recommendations due at the end of 2026, with changes from early 2027.","Internal Comms","P"],
+["Support Office","Q3 2026","Comms","360Learning is used infrequently, and not for socials.","Thanks – this is exactly the kind of feedback the channel review needs. It's feeding into the recommendations due at the end of 2026, with changes from early 2027.","Internal Comms","P"],
+["Support Office","Q3 2026","Comms","Not many people know about the L&D training on offer.","Thanks – this is exactly the kind of feedback the channel review needs. It's feeding into the recommendations due at the end of 2026, with changes from early 2027.","L&D and Internal Comms","P"],
+["Support Office","Q3 2026","Comms","Not many people know about the A–Z of benefits.","Thanks – this is exactly the kind of feedback the channel review needs. It's feeding into the recommendations due at the end of 2026, with changes from early 2027.","People and Internal Comms","P"],
+["Support Office","Q3 2026","Comms","Posters feel too bland.","Thanks – this is exactly the kind of feedback the channel review needs. It's feeding into the recommendations due at the end of 2026, with changes from early 2027.","Internal Comms","P"],
+["Support Office","Q3 2026","Comms","The 360Learning search function is poor.","Thanks – this is exactly the kind of feedback the channel review needs. It's feeding into the recommendations due at the end of 2026, with changes from early 2027.","Internal Comms","P"],
+["Support Office","Q3 2026","Comms","Westfield Health should be promoted more.","Thanks – this is exactly the kind of feedback the channel review needs. It's feeding into the recommendations due at the end of 2026, with changes from early 2027.","Internal Comms","P"]
 ];
-MORE.forEach(r=>DATA.push({f:r[0],p:r[1],t:r[2],q:r[3],a:r[4]||"Not answered yet – we're following this up.",by:r[5],s:SMAP[r[6]]}));
+MORE.forEach(r=>DATA.push({f:r[0],p:r[1],t:r[2],q:r[3],a:r[4]||"We're still waiting to hear back from the team who look after this. We're chasing it, and this answer will be updated as soon as we know more.",by:r[5],s:SMAP[r[6]]}));
 
 const EVERYONE=["Teams are sharing one login", "There's no time for training at weekends", "360Learning training feels overwhelming", "There's too much information in too many places", "Can leaders respond visibly to Joy at Work", "Some team members never see internal vacancies", "is there extra pay for unsociable hours", "Could OB rejoin the Living Wage Foundation", "Can unused holiday be paid out", "Training isn't accessible for dyslexic", "There's lots of 360Learning training and no rostered time", "What leave types are there", "Can shift swaps be done through Core", "The lateness policy feels harsh", "The sickness policy isn't great", "Why can't holiday be sold back", "Can the long service voucher be for another brand", "Can we attend the Aviva pension meeting", "We'd like more information on pensions", "Hospital appointments – annual leave or sick leave", "How are extra long-service holiday days added", "Can we buy uniform and workwear at cost", "How did we do in 2024", "Men's mental health needs more support", "360Learning app text is small", "Can you delete comments on 360Learning", "Do different teams see different things on 360Learning", "Can 360Learning be translated into other languages", "can 360Learning be translated", "Can a reason be given when annual leave is refused", "Why don't we offer health insurance", "Could breaks be paid after long service", "How do we show long-serving team members they're valued", "Joy at Work feels pointless", "Some people feel they're answering the same questions", "Joy at Work should be done during work time", "Joy at Work links go to personal email", "Marmite and peanut butter", "Could payday move to the last Friday", "The £10 birthday allowance", "The £10 daily subsistence allowance", "Duo two-factor fails", "Comms on which AI tools we can use", "Could reps get a recap of past topics", "How can more people get involved in the forum", "Sometimes people want to be heard", "Not everyone knows about the cycle to work scheme"];
 DATA.forEach(d=>{d.all=EVERYONE.some(k=>d.q.includes(k));});
+// ---- sections: each topic belongs to one section; overrides catch questions that sit better elsewhere ----
+const SECTIONS=["Pay","Benefits and wellbeing","Holiday and leave","Policies","Training and 360Learning","Comms and the forums","Buildings and facilities","Parking and travel","Kitchen and food","Health and safety","IT and systems","Day-to-day work","Uniform","Product and brand","Culture and careers"];
+const SECTION_OF_TOPIC={"Pay":"Pay","Payroll":"Pay","People and pay":"Pay","Holidays and leave":"Holiday and leave","Discounts":"Benefits and wellbeing","Wellbeing":"Benefits and wellbeing","Training":"Training and 360Learning","360Learning":"Training and 360Learning","Comms":"Comms and the forums","Forum process":"Comms and the forums","Joy at Work":"Comms and the forums","Facilities":"Buildings and facilities","Site security":"Buildings and facilities","Parking and travel":"Parking and travel","Vending and kitchen":"Kitchen and food","OB Eats":"Kitchen and food","Staff room":"Kitchen and food","Health and safety":"Health and safety","IT and kit":"IT and systems","IT and tills":"IT and systems","Store operations":"Day-to-day work","Warehouse space":"Day-to-day work","Driver management":"Day-to-day work","Packaging and returns":"Day-to-day work","Seasonal sales":"Day-to-day work","Uniform":"Uniform","Product":"Product and brand","Store experience":"Product and brand","Sustainability":"Product and brand","Careers":"Culture and careers","Recruitment":"Culture and careers","People and culture":"Culture and careers","Team and culture":"Culture and careers","Recognition":"Culture and careers","General":"Culture and careers","Finance":"Culture and careers"};
+// [start of the question, section]
+const SECTION_OVERRIDE=[
+["The sickness policy","Policies"],["The lateness policy","Policies"],["Hospital appointments","Policies"],["Is full time 35 hours","Policies"],["Could team leaders have a 40-hour","Policies"],
+["Only one person in Goods In","Holiday and leave"],["Why can't holiday be sold","Holiday and leave"],["Can hourly paid team members use holiday buy","Holiday and leave"],["How are extra long-service holiday","Holiday and leave"],["Can a reason be given when annual leave","Holiday and leave"],["Holiday isn't confirmed","Holiday and leave"],["The warehouse shut at short notice","Holiday and leave"],
+["Could there be a weekend bus","Parking and travel"],
+["Can the long service voucher","Benefits and wellbeing"],["Can we attend the Aviva","Benefits and wellbeing"],["We'd like more information on pensions","Benefits and wellbeing"],["Could breaks be paid","Benefits and wellbeing"],["Why don't we offer health insurance","Benefits and wellbeing"],["The Westfield Health cash plan","Benefits and wellbeing"],["Not everyone knows about the cycle","Benefits and wellbeing"],["How much is the safety boots","Benefits and wellbeing"],["The £10 birthday allowance","Benefits and wellbeing"],["Can we buy uniform and workwear at cost","Benefits and wellbeing"],
+["Workload is uneven","Day-to-day work"],["Overtime is meant to be optional","Day-to-day work"],["Could more OB temps","Day-to-day work"],["Drivers and the Pick team aren't happy","Day-to-day work"],
+["How do we show long-serving","Culture and careers"],
+["Who qualifies for key worker discount","Day-to-day work"],["How does Blue Light discount","Day-to-day work"],["Why can't customers use a physical Blue Light","Day-to-day work"],
+["Stores are sending back boxes","Day-to-day work"],["Can people be reminded to check their address","Pay"],["Can parcel deliveries be flagged","Buildings and facilities"],["Can we help raise awareness of the football","Culture and careers"],["Seeing how much we spend on stock","Day-to-day work"],
+["The LPA fire exit is kept open","Health and safety"],["Concern about fire exits","Health and safety"],["Could we run a Christmas shoebox","Culture and careers"],["Could office teams have early finishes","Benefits and wellbeing"]
+];
+DATA.forEach(d=>{const o=SECTION_OVERRIDE.find(([k])=>d.q.startsWith(k));d.sec=o?o[1]:(SECTION_OF_TOPIC[d.t]||"Culture and careers");});
+SECTIONS.forEach(x=>{if(!DATA.some(d=>d.sec===x))console.warn("empty section",x)});
+
 const FORUMS=["Stores","Web & Warehouse","Support Office"], STATUSES=["Answered","In progress","Still working on it"];
-const state={q:"",forum:"",status:"",theme:""};
+const qKey=p=>{const m=p.match(/Q(\d)\s+(\d{4})/);return m?+m[2]*10+ +m[1]:0;};
+const latestQ={};DATA.forEach(d=>{latestQ[d.f]=Math.max(latestQ[d.f]||0,qKey(d.p));});
+const YEARS=[...new Set(DATA.map(d=>d.p.slice(-4)))].sort().reverse();
+const WHENS=["Latest forums",...YEARS];
+const state={q:"",forum:"",status:"",when:""};
 const $=id=>document.getElementById(id);
 function chips(el,items,key){
   ["All",...items].forEach(v=>{const b=document.createElement("button");b.className="chip";b.textContent=v;
     b.setAttribute("aria-pressed",v==="All");b.onclick=()=>{state[key]=v==="All"?"":v;
       el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();};el.appendChild(b);});
 }
-chips($("forums"),FORUMS,"forum"); chips($("statuses"),STATUSES,"status");
-[...new Set(DATA.map(d=>d.t))].sort().forEach(t=>{const o=document.createElement("option");o.value=o.textContent=t;$("theme").appendChild(o);});
-$("theme").onchange=e=>{state.theme=e.target.value;render();};
+chips($("forums"),FORUMS,"forum"); chips($("whens"),WHENS,"when"); chips($("statuses"),STATUSES,"status");
 $("q").oninput=e=>{state.q=e.target.value.trim().toLowerCase();render();};
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function hl(s){s=esc(s);if(!state.q)return s;const w=state.q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return s.replace(new RegExp("("+esc(w)+")","gi"),"<mark>$1</mark>");}
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+// search matches the start of words, so "pay" finds pay, payday and payroll – not "unpaid"
+function words(){return state.q.split(/\s+/).filter(Boolean).map(w=>new RegExp("(^|[^a-z0-9£])"+rx(w),"i"));}
+function hl(s){s=esc(s);if(!state.q)return s;state.q.split(/\s+/).filter(Boolean).forEach(w=>{s=s.replace(new RegExp("(^|[^a-z0-9£;])("+rx(esc(w))+")","gi"),"$1<mark>$2</mark>");});return s;}
+const whenOK=d=>!state.when||(state.when==="Latest forums"?qKey(d.p)===latestQ[d.f]:d.p.endsWith(state.when));
+function card(d){const c=d.s==="Answered"?"answered":d.s==="In progress"?"progress":"";
+  return `<article class="card"><div class="meta"><span class="tag forum">${d.all?"Everyone":esc(d.f)}</span>${d.all?`<span class="tag">Raised at ${esc(d.f)}</span>`:""}<span class="tag">${d.p}</span><span class="status ${c}">${d.s}</span></div>
+  <p class="q">${hl(d.q)}</p><p class="a">${hl(d.a)}</p><p class="by">${d.s==="Answered"?"Answered by":"With"} ${esc(d.by)}</p></article>`;}
 function render(){
-  const r=DATA.filter(d=>(!state.forum||d.f===state.forum||d.all)&&(!state.status||d.s===state.status)&&(!state.theme||d.t===state.theme)
-    &&(!state.q||(d.q+" "+d.a+" "+d.t+" "+d.by).toLowerCase().includes(state.q)));
-  $("count").textContent=`Showing ${r.length} of ${DATA.length} questions`;
-  $("list").innerHTML=r.length?r.map(d=>{const c=d.s==="Answered"?"answered":d.s==="In progress"?"progress":"";
-    return `<article class="card"><div class="meta"><span class="tag forum">${d.all?"Everyone":esc(d.f)}</span>${d.all?`<span class="tag">Raised at ${esc(d.f)}</span>`:""}<span class="status ${c}">${d.s}</span><span class="tag">${d.p}</span><span class="tag">${esc(d.t)}</span></div>
-    <p class="q">${hl(d.q)}</p><p class="a">${hl(d.a)}</p><p class="by">${d.s==="Answered"?"Answered by":"With"} ${esc(d.by)}</p></article>`;}).join("")
-    :`<p class="empty">Nothing found. Try a different word, or ask your Listening Forum rep to raise it at the next forum.</p>`;
+  const ws=words();
+  const r=DATA.filter(d=>(!state.forum||d.f===state.forum||d.all)&&(!state.status||d.s===state.status)&&whenOK(d)
+    &&ws.every(w=>w.test(d.q+" "+d.a+" "+d.sec+" "+d.by)))
+    .map(d=>({d,score:ws.length?ws.filter(w=>w.test(d.q+" "+d.sec)).length:0}))
+    .sort((x,y)=>y.score-x.score||qKey(y.d.p)-qKey(x.d.p)).map(x=>x.d);
+  const filtered=state.q||state.forum||state.status||state.when;
+  $("count").textContent=filtered?`Showing ${r.length} of ${DATA.length} questions`:`${DATA.length} questions in ${SECTIONS.length} sections – newest first`;
+  if(!r.length){$("list").innerHTML=`<p class="empty">Nothing found. Try a different word, or ask your Listening Forum rep to raise it at the next forum.</p>`;return;}
+  const open=state.q||r.length<=40;
+  $("list").innerHTML=SECTIONS.map(sec=>{const rows=r.filter(d=>d.sec===sec);if(!rows.length)return "";
+    const ans=rows.filter(d=>d.s!=="Still working on it").length;
+    return `<details class="sec"${open?" open":""}><summary><span>${sec}</span><span class="n">${rows.length} question${rows.length>1?"s":""} · ${ans} responded to</span></summary><div class="cards">${rows.map(card).join("")}</div></details>`;}).join("");
 }
 // ---- headline numbers and running chart ----
-const NO_REPLY=["Not answered yet – we're following this up.","We're still working on this one.","We're looking at this."];
-const replied=d=>!NO_REPLY.includes(d.a);
-const qKey=p=>{const m=p.match(/Q(\d)\s+(\d{4})/);return m?+m[2]*10+ +m[1]:0;};
+const replied=d=>d.s!=="Still working on it";
 const quarters=[...new Set(DATA.map(d=>d.p))].sort((a,b)=>qKey(a)-qKey(b));
 let runR=0,runA=0;const series=quarters.map(q=>{const rows=DATA.filter(d=>d.p===q);runR+=rows.length;runA+=rows.filter(replied).length;return{q,r:runR,a:runA};});
 const totals={raised:DATA.length,answered:DATA.filter(replied).length,progress:DATA.filter(d=>!replied(d)).length};
